@@ -54,6 +54,7 @@ class ResearchDashboardTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Ada Beispiel")
+        self.assertContains(response, "/static/tracker/research_dashboard.css")
         self.assertEqual(
             [period["key"] for period in response.context["periods"]],
             ["day", "week", "month", "year"],
@@ -62,6 +63,11 @@ class ResearchDashboardTests(TestCase):
             response.context["periods"][0]["participants"][0]["total_alcohol_g"],
             Decimal("19.725"),
         )
+        self.assertEqual(
+            response.context["periods"][0]["participants"][0]["chart_width"],
+            100.0,
+        )
+        self.assertContains(response, "chart-track")
         self.assertEqual(DailyResearchMetric.objects.using("dashboard").count(), 1)
 
     def test_dashboard_excludes_users_without_research_consent(self):

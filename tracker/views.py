@@ -146,6 +146,12 @@ def _median(values):
     return (ordered[middle - 1] + ordered[middle]) / Decimal("2")
 
 
+def _chart_position(value, maximum):
+    if not maximum:
+        return 0
+    return round(float(value * Decimal("100") / maximum), 1)
+
+
 @login_required
 def research_dashboard(request):
     if not (
@@ -178,20 +184,36 @@ def research_dashboard(request):
             participant["average_alcohol_per_drinking_day_g"]
             for participant in participants
         ]
+        chart_maximum = max(per_user_averages, default=Decimal("0"))
+        for participant in participants:
+            participant["chart_width"] = _chart_position(
+                participant["average_alcohol_per_drinking_day_g"],
+                chart_maximum,
+            )
         cohort_average = (
             sum(per_user_averages, Decimal("0")) / len(per_user_averages)
             if per_user_averages
             else None
         )
+        cohort_median = _median(per_user_averages) if per_user_averages else None
         periods.append(
             {
                 "key": key,
                 "label": label,
+                "range_label": (
+                    f"{start:%d.%m.%Y} – {(end - timedelta(days=1)):%d.%m.%Y}"
+                ),
                 "participants": participants,
                 "participant_count": len(participants),
                 "cohort_average_per_drinking_day_g": cohort_average,
-                "cohort_median_per_drinking_day_g": (
-                    _median(per_user_averages) if per_user_averages else None
+                "cohort_average_chart_position": _chart_position(
+                    cohort_average or Decimal("0"),
+                    chart_maximum,
+                ),
+                "cohort_median_per_drinking_day_g": cohort_median,
+                "cohort_median_chart_position": _chart_position(
+                    cohort_median or Decimal("0"),
+                    chart_maximum,
                 ),
             }
         )

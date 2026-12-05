@@ -32,6 +32,8 @@ Uebersicht uebernommen. Dort kann die Einwilligung widerrufen werden; der
 zugehoerige Forschungsdatensatz wird dabei geloescht. Ohne Einwilligung werden
 keine Daten in die Forschungsdatenbank kopiert. Die Mitglieder der Gruppe
 `researchers` werden ueber die Django-Administration verwaltet.
+Das Dashboard stellt die Daten mit responsiven Balkendiagrammen und
+Kohortenmittelwerten/-medianen dar.
 
 Zum lokalen Testen kann ein Superuser mit `python manage.py createsuperuser`
 angelegt werden. Superuser koennen das Forschungsdashboard direkt unter

@@ -1,55 +1,120 @@
+{% load static %}
 <!doctype html>
 <html lang="de">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Forschungsdashboard – Alc Tracker</title>
+    <link rel="stylesheet" href="{% static 'tracker/research_dashboard.css' %}">
   </head>
-  <body>
-    <header>
-      <h1>Forschungsdashboard</h1>
-      <p>Nur Personen mit aktiver Forschungseinwilligung sind aufgeführt.</p>
-      <p><a href="{% url 'tracker:home' %}">Zurück zum eigenen Dashboard</a></p>
-    </header>
-    <main>
-      {% for period in periods %}
-        <section>
-          <h2>{{ period.label }}</h2>
-          <p>Teilnehmende mit Einträgen: {{ period.participant_count }}</p>
-          {% if period.participant_count %}
-            <p>
-              Mittelwert je Trinktag über Teilnehmende:
-              {{ period.cohort_average_per_drinking_day_g|floatformat:1 }} g;
-              Median:
-              {{ period.cohort_median_per_drinking_day_g|floatformat:1 }} g
-            </p>
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Trinktage</th>
-                  <th>Einträge</th>
-                  <th>Reinalkohol gesamt</th>
-                  <th>Reinalkohol je Trinktag</th>
-                </tr>
-              </thead>
-              <tbody>
+  <body class="research-page">
+    <main class="dashboard-shell">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">ALC TRACKER · FORSCHUNG</p>
+          <h1>Alkoholkonsum im Vergleich</h1>
+          <p class="intro">
+            Tages-, Wochen-, Monats- und Jahresübersichten der Personen mit
+            aktiver Forschungseinwilligung.
+          </p>
+        </div>
+        <a class="back-link" href="{% url 'tracker:home' %}">Zum eigenen Dashboard</a>
+      </header>
+
+      <section class="notice" aria-label="Datenschutzhinweis">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p>
+          Angezeigt werden Klarname und aggregierte Reinalkoholwerte. Die Daten
+          stammen ausschließlich von Personen mit aktiver Einwilligung.
+        </p>
+      </section>
+
+      <div class="period-grid">
+        {% for period in periods %}
+          <section class="period-card" aria-labelledby="period-{{ period.key }}">
+            <header class="period-heading">
+              <div>
+                <p class="eyebrow">AUSWERTUNGSZEITRAUM</p>
+                <h2 id="period-{{ period.key }}">{{ period.label }}</h2>
+                <p class="date-range">{{ period.range_label }}</p>
+              </div>
+              <span class="participant-count">
+                {{ period.participant_count }} Personen
+              </span>
+            </header>
+
+            {% if period.participant_count %}
+              <div class="summary-grid">
+                <article class="summary-card">
+                  <span>Kohortenmittel je Trinktag</span>
+                  <strong>{{ period.cohort_average_per_drinking_day_g|floatformat:1 }} <small>g</small></strong>
+                </article>
+                <article class="summary-card summary-card-muted">
+                  <span>Median je Trinktag</span>
+                  <strong>{{ period.cohort_median_per_drinking_day_g|floatformat:1 }} <small>g</small></strong>
+                </article>
+              </div>
+
+              <div class="chart-heading">
+                <div>
+                  <h3>Reinalkohol pro Trinktag</h3>
+                  <p>Durchschnitt je Person im gewählten Zeitraum</p>
+                </div>
+                <div class="chart-legend" aria-label="Diagrammlegende">
+                  <span><i class="legend-swatch participant-swatch"></i>Person</span>
+                  <span><i class="legend-line mean-line"></i>Mittelwert</span>
+                  <span><i class="legend-line median-line"></i>Median</span>
+                </div>
+              </div>
+
+              <div class="chart-list">
                 {% for participant in period.participants %}
-                  <tr>
-                    <td>{{ participant.full_name }}</td>
-                    <td>{{ participant.drinking_days }}</td>
-                    <td>{{ participant.entry_count }}</td>
-                    <td>{{ participant.total_alcohol_g|floatformat:1 }} g</td>
-                    <td>{{ participant.average_alcohol_per_drinking_day_g|floatformat:1 }} g</td>
-                  </tr>
+                  <article class="chart-row">
+                    <div class="chart-label">
+                      <strong>{{ participant.full_name }}</strong>
+                      <span>
+                        {{ participant.average_alcohol_per_drinking_day_g|floatformat:1 }} g
+                        · {{ participant.drinking_days }} Trinktage
+                        · {{ participant.total_alcohol_g|floatformat:1 }} g gesamt
+                      </span>
+                    </div>
+                    <div
+                      class="chart-track"
+                      role="img"
+                      aria-label="{{ participant.full_name }}: {{ participant.average_alcohol_per_drinking_day_g|floatformat:1 }} Gramm Reinalkohol je Trinktag"
+                    >
+                      <span
+                        class="chart-bar"
+                        style="width: {{ participant.chart_width }}%"
+                      ></span>
+                      <span
+                        class="reference-marker mean-marker"
+                        style="left: {{ period.cohort_average_chart_position }}%"
+                        aria-hidden="true"
+                      ></span>
+                      <span
+                        class="reference-marker median-marker"
+                        style="left: {{ period.cohort_median_chart_position }}%"
+                        aria-hidden="true"
+                      ></span>
+                    </div>
+                  </article>
                 {% endfor %}
-              </tbody>
-            </table>
-          {% else %}
-            <p>Für diesen Zeitraum liegen keine erfassten Werte vor.</p>
-          {% endif %}
-        </section>
-      {% endfor %}
+              </div>
+              <div class="axis-labels"><span>0 g</span><span>höherer Wert →</span></div>
+            {% else %}
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">—</span>
+                <p>Für diesen Zeitraum liegen keine erfassten Werte vor.</p>
+              </div>
+            {% endif %}
+          </section>
+        {% endfor %}
+      </div>
+      <footer class="dashboard-footer">
+        <span>Reinalkohol in Gramm · Quelle: selbst erfasste Konsumdaten</span>
+        <a href="{% url 'tracker:home' %}">Zur Übersicht</a>
+      </footer>
     </main>
   </body>
 </html>
