@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Konto erstellen – Alc Tracker</title>
+  </head>
+  <body>
+    <main>
+      <h1>Alc Tracker</h1>
+      <h2>Konto erstellen</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Registrieren</button>
+      </form>
+      <p><a href="{% url 'login' %}">Zum Login</a></p>
+    </main>
+  </body>
+</html>

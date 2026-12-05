@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forschungsdashboard – Alc Tracker</title>
+  </head>
+  <body>
+    <header>
+      <h1>Forschungsdashboard</h1>
+      <p>Nur Personen mit aktiver Forschungseinwilligung sind aufgeführt.</p>
+      <p><a href="{% url 'tracker:home' %}">Zurück zum eigenen Dashboard</a></p>
+    </header>
+    <main>
+      {% for period in periods %}
+        <section>
+          <h2>{{ period.label }}</h2>
+          <p>Teilnehmende mit Einträgen: {{ period.participant_count }}</p>
+          {% if period.participant_count %}
+            <p>
+              Mittelwert je Trinktag über Teilnehmende:
+              {{ period.cohort_average_per_drinking_day_g|floatformat:1 }} g;
+              Median:
+              {{ period.cohort_median_per_drinking_day_g|floatformat:1 }} g
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Trinktage</th>
+                  <th>Einträge</th>
+                  <th>Reinalkohol gesamt</th>
+                  <th>Reinalkohol je Trinktag</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for participant in period.participants %}
+                  <tr>
+                    <td>{{ participant.full_name }}</td>
+                    <td>{{ participant.drinking_days }}</td>
+                    <td>{{ participant.entry_count }}</td>
+                    <td>{{ participant.total_alcohol_g|floatformat:1 }} g</td>
+                    <td>{{ participant.average_alcohol_per_drinking_day_g|floatformat:1 }} g</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p>Für diesen Zeitraum liegen keine erfassten Werte vor.</p>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alc Tracker</title>
+  </head>
+  <body>
+    <header>
+      <h1>Alc Tracker</h1>
+      <p>Angemeldet als {{ request.user.username }}</p>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Abmelden</button>
+      </form>
+    </header>
+
+    <main>
+      <section>
+        <h2>Konsum erfassen</h2>
+        {% if messages %}
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit">Eintrag speichern</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Übersicht</h2>
+        <p>Erfasster Reinalkohol insgesamt: {{ total_alcohol_g|floatformat:1 }} g</p>
+        <p>Erfasste Trinktage: {{ drinking_days }}</p>
+        <p>
+          Durchschnitt je Trinktag:
+          {{ average_alcohol_per_drinking_day_g|floatformat:1 }} g Reinalkohol
+        </p>
+        <h3>Letzte Einträge</h3>
+        {% if daily_consumption %}
+          <h3>Reinalkohol je erfasstem Tag</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Einträge</th>
+                <th>Reinalkohol</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for day in daily_consumption %}
+                <tr>
+                  <td>{{ day.consumption_date|date:"d.m.Y" }}</td>
+                  <td>{{ day.entry_count }}</td>
+                  <td>{{ day.total_alcohol_g|floatformat:1 }} g</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+        {% if entries %}
+          <table>
+            <thead>
+              <tr>
+                <th>Zeitpunkt</th>
+                <th>Getränk</th>
+                <th>Menge</th>
+                <th>Vol.-%</th>
+                <th>Reinalkohol</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in entries %}
+                <tr>
+                  <td>{{ entry.consumed_at|date:"d.m.Y H:i" }}</td>
+                  <td>{{ entry.beverage.name }}</td>
+                  <td>{{ entry.volume_ml }} ml</td>
+                  <td>{{ entry.abv_percent }} %</td>
+                  <td>{{ entry.pure_alcohol_g }} g</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>Noch keine Einträge vorhanden.</p>
+        {% endif %}
+      </section>
+
+      <section>
+        <h2>Forschungsteilnahme</h2>
+        <p>
+          Wenn du zustimmst, werden dein Klarname und tägliche Summen des
+          Reinalkohols in einer separaten Forschungsdatenbank gespeichert.
+          Mitglieder der Forschungsgruppe und Systemadministratoren können
+          diese Angaben für Vergleiche nach Tag, Woche, Monat und Jahr einsehen.
+          Du kannst deine Einwilligung
+          jederzeit hier widerrufen; der Forschungsdatensatz wird dann gelöscht.
+        </p>
+        {% if research_consent_active %}
+          <p>Deine Einwilligung ist aktiv.</p>
+        {% else %}
+          <p>Deine Daten werden derzeit nicht in die Forschungsdatenbank übernommen.</p>
+        {% endif %}
+        <form method="post" action="{% url 'tracker:research-consent' %}">
+          {% csrf_token %}
+          {{ research_consent_form.as_p }}
+          <button type="submit">
+            {% if research_consent_active %}Einwilligung speichern oder widerrufen{% else %}Einwilligung speichern{% endif %}
+          </button>
+        </form>
+      </section>
+
+      {% if is_researcher %}
+        <p><a href="{% url 'tracker:research-dashboard' %}">Forschungsdashboard öffnen</a></p>
+      {% endif %}
+    </main>
+  </body>
+</html>
